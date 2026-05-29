@@ -1,6 +1,6 @@
 import "../css/MainPage.css";
 
-import {useRef, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {InputText} from "primereact/inputtext";
 import {Slider} from 'primereact/slider';
 import {Button} from "primereact/button";
@@ -367,14 +367,14 @@ function MainPage() {
         }
     }
 
-    window.onload = () => {
+    useEffect(() => {
         const canvas = canvasRef.current;
         if (canvas) {
-            const ctx = canvas.getContext('2d');
-            ctxRef.current = ctx;
+            ctxRef.current = canvas.getContext('2d');
         }
         getPoints(new Event("submit"));
-    }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
         <div className="MainPage">
