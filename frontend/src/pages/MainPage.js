@@ -12,7 +12,7 @@ import 'primeicons/primeicons.css';
 function MainPage() {
     const [xValue, setX] = useState('0');
     const [yValue, setY] = useState('0');
-    const [rValue, setR] = useState('0');
+    const [rValue, setR] = useState('3');
 
     const [prevXValue, setPrevXValue] = useState('');
     const [prevYValue, setPrevYValue] = useState('');
