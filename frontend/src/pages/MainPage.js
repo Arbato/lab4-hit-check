@@ -244,7 +244,7 @@ function MainPage() {
 
         ctx.font = "bold 20px Arial"
 
-        ctx.fillStyle = "rgba(0,252,209,0.85)";
+        ctx.fillStyle = "rgba(148, 163, 184, 0.28)";
         ctx.beginPath();
         ctx.moveTo(250, 250);
 
