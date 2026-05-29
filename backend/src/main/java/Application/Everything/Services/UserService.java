@@ -4,6 +4,7 @@ import Application.Everything.Entities.User;
 import Application.Everything.Repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -12,28 +13,38 @@ import java.util.List;
 @Service
 public class UserService {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public List<User> getUsers(){
+    @Autowired
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public List<User> getUsers() {
         List<User> userList = new ArrayList<>();
         userRepository.findAll().forEach(userList::add);
         return userList;
     }
 
-    public boolean checkUser(User user){
-        User userFromDB = userRepository.findUserByUsername(user.getUsername());
-        if (userFromDB == null) return false;
-        else {
-            return userFromDB.getPassword().equals(user.getPassword());
-        }
+    public boolean checkUser(String username, String rawPassword) {
+        User user = userRepository.findUserByUsername(username);
+        return user != null && passwordEncoder.matches(rawPassword, user.getPassword());
     }
 
-    public boolean addUser(User user){
+    public boolean addUser(String username, String rawPassword) {
+        if (userRepository.findUserByUsername(username) != null) {
+            return false;
+        }
         try {
+            User user = new User();
+            user.setUsername(username);
+            user.setPassword(passwordEncoder.encode(rawPassword));
             userRepository.save(user);
             return true;
-        } catch (IllegalArgumentException | OptimisticLockingFailureException ignored){}
-        return false;
+        } catch (IllegalArgumentException | OptimisticLockingFailureException ignored) {
+            return false;
+        }
     }
 }

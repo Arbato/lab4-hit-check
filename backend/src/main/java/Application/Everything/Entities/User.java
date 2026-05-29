@@ -1,8 +1,6 @@
 package Application.Everything.Entities;
 
-
 import org.springframework.data.annotation.Id;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 public class User {
     @Id
@@ -10,10 +8,8 @@ public class User {
     private String username;
     private String password;
 
-    public User(){
+    public User() {
     }
-
-    // getters and setters
 
     public Long getId() {
         return id;
@@ -36,6 +32,6 @@ public class User {
     }
 
     public void setPassword(String password) {
-        this.password = String.valueOf(password.hashCode());
+        this.password = password;
     }
 }
