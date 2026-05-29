@@ -45,28 +45,32 @@ function WelcomePage() {
 
     return (
         <div className="WelcomePage">
-            <header className="Header">
-                Ксения Арбатова, <br/>
-                P3233, Вариант 345
-            </header>
-            <form className="welcomeForm">
-                <div className="card flex flex-wrap justify-content-center">
+            <div className="Header">
+                Hit Check
+            </div>
+            <div className="subtitle">
+                Ксения Арбатова · P3233 · вариант 345
+            </div>
+            <form className="welcomeForm" onSubmit={checkUser}>
+                <div className="form-fields">
                     <span className="p-input-icon-right">
-                        <InputText placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)}/>
+                        <InputText placeholder="Username" value={username}
+                                   onChange={(e) => setUsername(e.target.value)}/>
                         <i className="pi pi-user"/>
                     </span>
-                    <br/>
                     <span className="p-input-icon-right">
                         <InputText keyfilter={/[^s]/} type="password" placeholder="Password" value={password}
-                                        onChange={(e) => setPassword(e.target.value)}/>
+                                   onChange={(e) => setPassword(e.target.value)}/>
                         <i className="pi pi-key"/>
                     </span>
-                    <br/>
-                    <Button onClick={checkUser}>Sign-in here</Button>
-                    <Button onClick={registerUser}>Register here</Button>
+                </div>
+                <div className="form-buttons">
+                    <Button onClick={checkUser}>Sign in</Button>
+                    <Button onClick={registerUser} className="p-button-outlined">Register</Button>
                 </div>
             </form>
             <div className="footer">
+                ITMO · web programming lab #4
             </div>
         </div>
     );

@@ -357,66 +357,77 @@ function MainPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [rValue, points]);
 
+    const username = sessionStorage.getItem("username") || "guest";
+
     return (
         <div className="MainPage">
-            <div className="leftSide">
-                <div className="graph">
-                    <canvas id="graph" ref={canvasRef} width="500px" height="500px" onClick={clickCanvas}/>
+            <header className="topbar">
+                <div className="brand">
+                    <span className="brand-dot"/>
+                    Hit Check
                 </div>
-                <form>
-
-                <span className="p-input-icon-right">
-                    <i className="pi pi-arrows-h"/>
-                    <InputText id="xText"
-                               placeholder="-5 <= x <= 5"
-                               value={xValue}
-                               onChange={(e) => setX(e.target.value)}
-                               keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}
-                               className="w-full"/>
-                </span>
-
-                    <span className="p-input-icon-right">
-                    <i className="pi pi-arrows-v"/>
-                    <InputText id="yText"
-                               placeholder="-3 <= y <= 5"
-                               value={yValue}
-                               onChange={(e) => setY(e.target.value)}
-                               keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}
-                               className="w-full"/>
-                    <Slider id="ySlider"
-                            value={+yValue} onChange={(e) => {
-                        setY(+e.value);
-                        setPrevYValue(+e.value)
-                    }}
-                            min={-3}
-                            max={5}
-                            step={0.00005}
-                            className="w-full"/>
-                </span>
-
-                    <span className="p-input-icon-right">
-                    <i className="pi pi-arrows-alt"/>
-                    <InputText id="rText"
-                               placeholder="-5 <= r <= 5"
-                               value={rValue}
-                               onChange={(e) => setR(e.target.value)}
-                               keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}
-                               className="w-full"/>
-                </span>
-                </form>
-            </div>
-            <div className="rightSide">
-                <DataTable value={points} paginator rows={5}>
-                    {columns.map((col, i) =>
-                        (<Column key={col.field} field={col.field} header={col.header}/>)
-                    )}
-                </DataTable>
-                <div className="buttons">
-                    <Button onClick={(e) => submitPoint(e, +xValue, +yValue, +rValue)}>Submit point</Button>
-                    <Button onClick={deletePoints}>Clear Table</Button>
-                    <Button onClick={unAuth}>Exit account</Button>
+                <div className="user-info">
+                    <span className="username">@{username}</span>
+                    <Button onClick={unAuth} className="p-button-text p-button-sm" icon="pi pi-sign-out">Sign out</Button>
                 </div>
-            </div>
+            </header>
+            <main className="MainPage-content">
+                <section className="card canvas-card">
+                    <div className="card-title">Plane</div>
+                    <div className="graph">
+                        <canvas id="graph" ref={canvasRef} width="500px" height="500px" onClick={clickCanvas}/>
+                    </div>
+                    <form className="coords-form">
+                        <span className="p-input-icon-right">
+                            <i className="pi pi-arrows-h"/>
+                            <InputText id="xText"
+                                       placeholder="-5 ≤ x ≤ 5"
+                                       value={xValue}
+                                       onChange={(e) => setX(e.target.value)}
+                                       keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}/>
+                        </span>
+
+                        <span className="p-input-icon-right">
+                            <i className="pi pi-arrows-v"/>
+                            <InputText id="yText"
+                                       placeholder="-3 ≤ y ≤ 5"
+                                       value={yValue}
+                                       onChange={(e) => setY(e.target.value)}
+                                       keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}/>
+                            <Slider id="ySlider"
+                                    value={+yValue} onChange={(e) => {
+                                        setY(+e.value);
+                                        setPrevYValue(+e.value)
+                                    }}
+                                    min={-3}
+                                    max={5}
+                                    step={0.00005}/>
+                        </span>
+
+                        <span className="p-input-icon-right">
+                            <i className="pi pi-arrows-alt"/>
+                            <InputText id="rText"
+                                       placeholder="-5 ≤ r ≤ 5"
+                                       value={rValue}
+                                       onChange={(e) => setR(e.target.value)}
+                                       keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}/>
+                        </span>
+                    </form>
+                </section>
+
+                <section className="card data-card">
+                    <div className="card-title">History</div>
+                    <DataTable value={points} paginator rows={5} emptyMessage="No points yet — submit one to start.">
+                        {columns.map((col) =>
+                            (<Column key={col.field} field={col.field} header={col.header}/>)
+                        )}
+                    </DataTable>
+                    <div className="buttons">
+                        <Button onClick={(e) => submitPoint(e, +xValue, +yValue, +rValue)} icon="pi pi-check">Submit point</Button>
+                        <Button onClick={deletePoints} className="p-button-outlined" icon="pi pi-trash">Clear</Button>
+                    </div>
+                </section>
+            </main>
         </div>
     );
 }
