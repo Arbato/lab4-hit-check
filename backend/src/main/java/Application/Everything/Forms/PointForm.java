@@ -1,20 +1,31 @@
 package Application.Everything.Forms;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
 
 public class PointForm {
 
+    @NotBlank
     private String username;
 
+    @NotBlank
     private String password;
 
     @JsonProperty("xValue")
+    @DecimalMin("-5.0")
+    @DecimalMax("5.0")
     private double xValue;
 
     @JsonProperty("yValue")
+    @DecimalMin("-3.0")
+    @DecimalMax("5.0")
     private double yValue;
 
     @JsonProperty("rValue")
+    @DecimalMin("-5.0")
+    @DecimalMax("5.0")
     private double rValue;
 
     public String getUsername() {

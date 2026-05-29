@@ -4,6 +4,7 @@ import Application.Everything.Forms.UserForm;
 import Application.Everything.Services.UserService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,7 +31,7 @@ public class UserController {
     }
 
     @PostMapping("/checkUser")
-    public String checkUser(@RequestBody UserForm form) {
+    public String checkUser(@Valid @RequestBody UserForm form) {
         if (userService.checkUser(form.getUsername(), form.getPassword())) {
             return "{\"result\":\"success\"}";
         }
@@ -38,7 +39,7 @@ public class UserController {
     }
 
     @PostMapping("/addUser")
-    public String addUser(@RequestBody UserForm form) {
+    public String addUser(@Valid @RequestBody UserForm form) {
         if (userService.addUser(form.getUsername(), form.getPassword())) {
             return "{\"result\":\"success\"}";
         }
