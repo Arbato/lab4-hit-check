@@ -9,10 +9,12 @@ import {DataTable} from "primereact/datatable";
 import {Column} from "primereact/column";
 import 'primeicons/primeicons.css';
 
+const CANVAS_FALLBACK_R = 3;
+
 function MainPage() {
-    const [xValue, setX] = useState('0');
-    const [yValue, setY] = useState('0');
-    const [rValue, setR] = useState('3');
+    const [xValue, setX] = useState('');
+    const [yValue, setY] = useState('');
+    const [rValue, setR] = useState('');
 
     const [prevXValue, setPrevXValue] = useState('');
     const [prevYValue, setPrevYValue] = useState('');
@@ -27,6 +29,10 @@ function MainPage() {
         {field: 'requestTime', header: 'Request fired at...'},
         {field: 'executionTime', header: 'Processing time.'},
     ]
+
+    // R used for canvas math (scale, axes, point filter). Falls back to a
+    // sane default when the input is empty so the figure renders on mount.
+    const effectiveR = +rValue || CANVAS_FALLBACK_R;
 
     const canvasRef = useRef(null);
     const ctxRef = useRef(null);
@@ -169,45 +175,45 @@ function MainPage() {
 
     function drawAll() {
         drawBasic();
-        [...points].reverse().forEach((point, index) => {
-            draw(+(point.xvalue), +(point.yvalue), +(point.rvalue), index);
+        [...points].reverse().forEach((point) => {
+            draw(+(point.xvalue), +(point.yvalue), +(point.rvalue));
         })
     }
 
     function validateBeforeToNow(x, y) {
-        if (rValue < 0) {
+        if (effectiveR < 0) {
             if (x <= 0 && y <= 0) {
-                if (x * x + y * y <= rValue * rValue / 4)
+                if (x * x + y * y <= effectiveR * effectiveR / 4)
                     return true;
             } else if (x >= 0 && y <= 0) {
-                if (x <= -1 * rValue && y >= rValue)
+                if (x <= -1 * effectiveR && y >= effectiveR)
                     return true;
             } else if (x >= 0 && y >= 0) {
-                if (y <= -1 * x - rValue)
+                if (y <= -1 * x - effectiveR)
                     return true;
             }
         } else {
             if (x >= 0 && y >= 0) {
-                if (x * x + y * y <= rValue * rValue / 4)
+                if (x * x + y * y <= effectiveR * effectiveR / 4)
                     return true;
             } else if (x <= 0 && y >= 0) {
-                if (x >= -1 * rValue && y <= rValue)
+                if (x >= -1 * effectiveR && y <= effectiveR)
                     return true;
             } else if (x <= 0 && y <= 0) {
-                if (y >= -1 * x - rValue)
+                if (y >= -1 * x - effectiveR)
                     return true;
             }
         }
         return false;
     }
 
-    function draw(x, y, r, index) {
+    function draw(x, y, r) {
         const ctx = ctxRef.current;
-        if (Math.abs(y) > (Math.abs(+rValue) * 5 / 4) || Math.abs(x) > (Math.abs(+rValue) * 5 / 4)) {
+        if (Math.abs(y) > (Math.abs(effectiveR) * 5 / 4) || Math.abs(x) > (Math.abs(effectiveR) * 5 / 4)) {
             return;
         }
 
-        if ((r >= 0 && rValue <= 0) || (r <= 0 && rValue >= 0)) {
+        if ((r >= 0 && effectiveR <= 0) || (r <= 0 && effectiveR >= 0)) {
             x *= -1;
             y *= -1;
         }
@@ -218,13 +224,13 @@ function MainPage() {
             ctx.fillStyle = "rgb(236,0,94)";
         }
 
-        if ((r >= 0 && rValue <= 0) || (r <= 0 && rValue >= 0)) {
+        if ((r >= 0 && effectiveR <= 0) || (r <= 0 && effectiveR >= 0)) {
             x *= -1;
             y *= -1;
         }
         ctx.beginPath();
-        ctx.moveTo(250 + 200 * x / rValue, 250 + 200 * y / rValue * -1);
-        ctx.arc(250 + 200 * x / rValue, 250 + 200 * y / rValue * -1, 5, 0, 2 * Math.PI);
+        ctx.moveTo(250 + 200 * x / effectiveR, 250 + 200 * y / effectiveR * -1);
+        ctx.arc(250 + 200 * x / effectiveR, 250 + 200 * y / effectiveR * -1, 5, 0, 2 * Math.PI);
         ctx.closePath();
         ctx.fill();
     }
@@ -243,16 +249,16 @@ function MainPage() {
         ctx.moveTo(250, 250);
 
         //сектор круга
-        if (rValue >= 0) ctx.arc(250, 250, 100, -Math.PI / 2, 0, false);
+        if (effectiveR >= 0) ctx.arc(250, 250, 100, -Math.PI / 2, 0, false);
         else ctx.arc(250, 250, 100, -Math.PI * 3 / 2, -Math.PI, false);
 
         //прямоугольник
-        if (rValue >= 0) ctx.fillRect(250, 250, -200, -200);
+        if (effectiveR >= 0) ctx.fillRect(250, 250, -200, -200);
         else ctx.fillRect(250, 250, 200, 200);
 
         //треугольник
         ctx.moveTo(250, 250);
-        if (rValue >= 0) {
+        if (effectiveR >= 0) {
             ctx.lineTo(50, 250);
             ctx.lineTo(250, 450);
         } else {
@@ -279,17 +285,17 @@ function MainPage() {
         //значения X
         ctx.moveTo(450, 235);
         ctx.lineTo(450, 265);
-        ctx.fillText(Math.abs(+rValue).toString(), 445 - Math.abs(+rValue).toString().length * 5, 230);
+        ctx.fillText(Math.abs(effectiveR).toString(), 445 - Math.abs(effectiveR).toString().length * 5, 230);
         ctx.moveTo(350, 235);
         ctx.lineTo(350, 265);
-        ctx.fillText((Math.abs(+rValue) / 2).toString(), 345 - Math.abs(+rValue).toString().length * 5, 230);
+        ctx.fillText((Math.abs(effectiveR) / 2).toString(), 345 - Math.abs(effectiveR).toString().length * 5, 230);
 
         ctx.moveTo(50, 235);
         ctx.lineTo(50, 265);
-        ctx.fillText((-1 * Math.abs(+rValue)).toString(), 45 - Math.abs(+rValue).toString().length * 5, 230);
+        ctx.fillText((-1 * Math.abs(effectiveR)).toString(), 45 - Math.abs(effectiveR).toString().length * 5, 230);
         ctx.moveTo(150, 235);
         ctx.lineTo(150, 265);
-        ctx.fillText((-1 * Math.abs(+rValue) / 2).toString(), 145 - Math.abs(+rValue).toString().length * 5, 230);
+        ctx.fillText((-1 * Math.abs(effectiveR) / 2).toString(), 145 - Math.abs(effectiveR).toString().length * 5, 230);
 
         //линяя Y
         ctx.moveTo(250, 0);
@@ -304,17 +310,17 @@ function MainPage() {
         //значения Y
         ctx.moveTo(235, 50);
         ctx.lineTo(265, 50);
-        ctx.fillText(Math.abs(+rValue).toString(), 270, 57);
+        ctx.fillText(Math.abs(effectiveR).toString(), 270, 57);
         ctx.moveTo(235, 150);
         ctx.lineTo(265, 150);
-        ctx.fillText((Math.abs(+rValue) / 2).toString(), 270, 157);
+        ctx.fillText((Math.abs(effectiveR) / 2).toString(), 270, 157);
 
         ctx.moveTo(235, 350);
         ctx.lineTo(265, 350);
-        ctx.fillText((-1 * Math.abs(+rValue) / 2).toString(), 270, 357);
+        ctx.fillText((-1 * Math.abs(effectiveR) / 2).toString(), 270, 357);
         ctx.moveTo(235, 450);
         ctx.lineTo(265, 450);
-        ctx.fillText((-1 * Math.abs(+rValue)).toString(), 270, 457);
+        ctx.fillText((-1 * Math.abs(effectiveR)).toString(), 270, 457);
 
         ctx.closePath();
         ctx.stroke();
@@ -354,9 +360,10 @@ function MainPage() {
             drawAll();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [rValue, points]);
+    }, [effectiveR, points]);
 
     const username = sessionStorage.getItem("username") || "guest";
+    const submitDisabled = +rValue === 0;
 
     return (
         <div className="MainPage">
@@ -384,6 +391,14 @@ function MainPage() {
                                        value={xValue}
                                        onChange={(e) => setX(e.target.value)}
                                        keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}/>
+                            <Slider id="xSlider"
+                                    value={+xValue} onChange={(e) => {
+                                        setX(+e.value);
+                                        setPrevXValue(+e.value);
+                                    }}
+                                    min={-5}
+                                    max={5}
+                                    step={0.00005}/>
                         </span>
 
                         <span className="p-input-icon-right">
@@ -396,7 +411,7 @@ function MainPage() {
                             <Slider id="ySlider"
                                     value={+yValue} onChange={(e) => {
                                         setY(+e.value);
-                                        setPrevYValue(+e.value)
+                                        setPrevYValue(+e.value);
                                     }}
                                     min={-3}
                                     max={5}
@@ -410,6 +425,14 @@ function MainPage() {
                                        value={rValue}
                                        onChange={(e) => setR(e.target.value)}
                                        keyfilter={/^-?(\d+(\.(\d{1,5})?)?)?$/} validateOnly onInput={validateInput}/>
+                            <Slider id="rSlider"
+                                    value={+rValue} onChange={(e) => {
+                                        setR(+e.value);
+                                        setPrevRValue(+e.value);
+                                    }}
+                                    min={-5}
+                                    max={5}
+                                    step={0.00005}/>
                         </span>
                     </form>
                 </section>
@@ -422,7 +445,8 @@ function MainPage() {
                         )}
                     </DataTable>
                     <div className="buttons">
-                        <Button onClick={(e) => submitPoint(e, +xValue, +yValue, +rValue)} icon="pi pi-check">Submit point</Button>
+                        <Button onClick={(e) => submitPoint(e, +xValue, +yValue, +rValue)}
+                                disabled={submitDisabled} icon="pi pi-check">Submit point</Button>
                         <Button onClick={deletePoints} className="p-button-outlined" icon="pi pi-trash">Clear</Button>
                     </div>
                 </section>
