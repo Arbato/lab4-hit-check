@@ -4,57 +4,43 @@ import {InputText} from 'primereact/inputtext';
 import 'primeicons/primeicons.css';
 import {useState} from "react";
 import {Button} from "primereact/button";
+import axios from "axios";
 
 
 function WelcomePage() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
 
-    function registerUser(something){
-        something.preventDefault();
+    function registerUser(event) {
+        event.preventDefault();
 
-
-        fetch('/users/addUser', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({username, password}),
-        }).then(response => response.json())
-            .then(data => {
-                if (data.result !== undefined){
-                    if (data.result === "success") {
-                        sessionStorage.setItem("username", username);
-                        sessionStorage.setItem("password", password);
-                        window.location.href = "/mainPage";
-                    } else alert("A user with such name already exists.")
-                }
-                else alert("Something went wrong with registration.")
-            }).catch(error => {
-            alert(error);
-        })
-    }
-
-    function checkUser(something){
-        something.preventDefault();
-
-        fetch('/users/checkUser', {
-            method: "POST",
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({username, password})
-        }).then(response => response.json())
-            .then(data => {
-            if (data.result !== undefined){
+        axios.post('/users/addUser', {username, password})
+            .then(({data}) => {
                 if (data.result === "success") {
                     sessionStorage.setItem("username", username);
                     sessionStorage.setItem("password", password);
                     window.location.href = "/mainPage";
-                } else alert("No such user found.\nPlease, check correctness of your username and password.")
-            }
-            else alert("Something went wrong with sign-in.")
-        }).catch(error => {alert(error)})
+                } else {
+                    alert("A user with such name already exists.");
+                }
+            })
+            .catch(error => alert(error));
+    }
+
+    function checkUser(event) {
+        event.preventDefault();
+
+        axios.post('/users/checkUser', {username, password})
+            .then(({data}) => {
+                if (data.result === "success") {
+                    sessionStorage.setItem("username", username);
+                    sessionStorage.setItem("password", password);
+                    window.location.href = "/mainPage";
+                } else {
+                    alert("No such user found.\nPlease, check correctness of your username and password.");
+                }
+            })
+            .catch(error => alert(error));
     }
 
     return (

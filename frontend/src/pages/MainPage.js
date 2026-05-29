@@ -1,6 +1,7 @@
 import "../css/MainPage.css";
 
 import {useEffect, useRef, useState} from "react";
+import axios from "axios";
 import {InputText} from "primereact/inputtext";
 import {Slider} from 'primereact/slider';
 import {Button} from "primereact/button";
@@ -93,21 +94,16 @@ function MainPage() {
             return;
         }
 
-        fetch("/points/getPoints", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: "{ \"username\": \"" + sessionStorage.getItem("username") + "\", \"password\": \"" + sessionStorage.getItem("password") + "\"}"
-        }).then(response => response.json())
-            .then(data => {
-                if (data.result !== undefined) {
-                    if (data.result === "success") {
-                        setPoints(data.list);
-                    } else alert("Something went wrong on the server end.")
-                }
-            })
-            .catch(error => alert(error))
+        axios.post("/points/getPoints", {
+            username: sessionStorage.getItem("username"),
+            password: sessionStorage.getItem("password"),
+        }).then(({data}) => {
+            if (data.result === "success") {
+                setPoints(data.list);
+            } else {
+                alert("Something went wrong on the server end.");
+            }
+        }).catch(error => alert(error));
     }
 
     function submitPoint(event, x, y, r) {
@@ -120,21 +116,19 @@ function MainPage() {
             return;
         }
 
-        fetch("/points/addPoint", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: "{ \"username\": \"" + sessionStorage.getItem("username") + "\", \"password\": \"" + sessionStorage.getItem("password") + "\", \"xValue\": " + x + ", \"yValue\": " + y + ", \"rValue\": " + r + " }"
-        }).then(response => response.json())
-            .then(data => {
-                if (data.result !== undefined) {
-                    if (data.result === "success") {
-                        getPoints(event);
-                    } else alert("Something went wrong.")
-                }
-            })
-            .catch(error => alert(error))
+        axios.post("/points/addPoint", {
+            username: sessionStorage.getItem("username"),
+            password: sessionStorage.getItem("password"),
+            xValue: x,
+            yValue: y,
+            rValue: r,
+        }).then(({data}) => {
+            if (data.result === "success") {
+                getPoints(event);
+            } else {
+                alert("Something went wrong.");
+            }
+        }).catch(error => alert(error));
     }
 
     function deletePoints(event) {
@@ -147,21 +141,16 @@ function MainPage() {
             return;
         }
 
-        fetch("/points/deletePoints", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: "{ \"username\": \"" + sessionStorage.getItem("username") + "\", \"password\": \"" + sessionStorage.getItem("password") + "\"}"
-        }).then(response => response.json())
-            .then(data => {
-                if (data.result !== undefined) {
-                    if (data.result === "success") {
-                        getPoints(event);
-                    } else alert("Something went wrong.")
-                }
-            })
-            .catch(error => alert(error))
+        axios.post("/points/deletePoints", {
+            username: sessionStorage.getItem("username"),
+            password: sessionStorage.getItem("password"),
+        }).then(({data}) => {
+            if (data.result === "success") {
+                getPoints(event);
+            } else {
+                alert("Something went wrong.");
+            }
+        }).catch(error => alert(error));
     }
 
     function unAuth(event) {
