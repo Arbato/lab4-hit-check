@@ -15,6 +15,7 @@ public interface PointRepository extends CrudRepository<Point, Long> {
             SELECT *
             FROM point p
             WHERE p.user_id = :userId
+            ORDER BY p.id DESC
     """)
     List<Point> findPointsByUserId(Long userId);
 
