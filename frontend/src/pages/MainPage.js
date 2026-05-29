@@ -206,7 +206,6 @@ function MainPage() {
         if (Math.abs(y) > (Math.abs(+rValue) * 5 / 4) || Math.abs(x) > (Math.abs(+rValue) * 5 / 4)) {
             return;
         }
-        ctx.globalAlpha = 1 / (Math.pow(2, +index - 5));
 
         if ((r >= 0 && rValue <= 0) || (r <= 0 && rValue >= 0)) {
             x *= -1;
