@@ -338,8 +338,10 @@ function MainPage() {
         const py = y / ch * ih;
 
         const r = effectiveR;
-        const x_sent = +((+px - 250) * Math.abs(r) / 200).toFixed(5);
-        const y_sent = +((+py - 250) * Math.abs(r) / -200).toFixed(5);
+        const rawX = +((+px - 250) * Math.abs(r) / 200).toFixed(5);
+        const rawY = +((+py - 250) * Math.abs(r) / -200).toFixed(5);
+        const x_sent = Math.max(-5, Math.min(5, rawX));
+        const y_sent = Math.max(-3, Math.min(5, rawY));
         setX(x_sent);
         setY(y_sent);
         if (!rValue) setR(r);
