@@ -327,8 +327,6 @@ function MainPage() {
     }
 
     function clickCanvas(event) {
-        if (+rValue === 0) return;
-
         const bounds = event.target.getBoundingClientRect();
         const x = event.pageX - bounds.left;
         const y = event.pageY - bounds.top;
@@ -339,11 +337,13 @@ function MainPage() {
         const px = x / cw * iw;
         const py = y / ch * ih;
 
-        const x_sent = +((+px - 250) * Math.abs(+rValue) / 200).toFixed(5);
-        const y_sent = +((+py - 250) * Math.abs(+rValue) / -200).toFixed(5);
+        const r = effectiveR;
+        const x_sent = +((+px - 250) * Math.abs(r) / 200).toFixed(5);
+        const y_sent = +((+py - 250) * Math.abs(r) / -200).toFixed(5);
         setX(x_sent);
         setY(y_sent);
-        submitPoint(new Event("submit"), x_sent, y_sent, +rValue);
+        if (!rValue) setR(r);
+        submitPoint(new Event("submit"), x_sent, y_sent, r);
     }
 
     useEffect(() => {
@@ -363,7 +363,6 @@ function MainPage() {
     }, [effectiveR, points]);
 
     const username = sessionStorage.getItem("username") || "guest";
-    const submitDisabled = +rValue === 0;
 
     return (
         <div className="MainPage">
@@ -445,8 +444,8 @@ function MainPage() {
                         )}
                     </DataTable>
                     <div className="buttons">
-                        <Button onClick={(e) => submitPoint(e, +xValue, +yValue, +rValue)}
-                                disabled={submitDisabled} icon="pi pi-check">Submit point</Button>
+                        <Button onClick={(e) => submitPoint(e, +xValue, +yValue, +rValue || effectiveR)}
+                                icon="pi pi-check">Submit point</Button>
                         <Button onClick={deletePoints} className="p-button-outlined" icon="pi pi-trash">Clear</Button>
                     </div>
                 </section>
